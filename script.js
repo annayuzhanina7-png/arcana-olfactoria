@@ -46,12 +46,22 @@ async function getCardImage(cardId) {
   canvas.width = viewport.width;
   canvas.height = viewport.height;
 
-  await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-  pageCache[cardId] = dataUrl;
-  return dataUrl;
-}
+  const ctx = canvas.getContext('2d');
+await page.render({ canvasContext: ctx, viewport }).promise;
 
+if (cardId === 0) {
+  ctx.save();
+  ctx.font = `bold ${Math.round(canvas.width * 0.056)}px "Cinzel", Georgia, serif`;
+  ctx.fillStyle = '#1f160a';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('THE FOOL', canvas.width * 0.5, canvas.height * 0.878);
+  ctx.restore();
+}
+const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+pageCache[cardId] = dataUrl;
+return dataUrl;
+}
 function drawRandom(count) {
   const copy = [...ARCANA];
   for (let i = copy.length - 1; i > 0; i--) {
