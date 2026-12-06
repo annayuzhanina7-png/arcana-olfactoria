@@ -1,1 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCANA OLFACTORIA • Ольфакторный навигатор</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cloudflare.com"></script>
+</head>
+<body>
+
+  <div class="lock-screen" id="lock-screen">
+    <div class="lock-box">
+      <div class="lock-crest">✦</div>
+      <div class="lock-title">ARCANA OLFACTORIA</div>
+      <p class="lock-question">В каком году был приобретен наш главный флагманский бренд?</p>
+      <input type="password" inputmode="numeric" maxlength="4" class="lock-input" id="pin-input" placeholder="••••" onkeydown="if(event.key==='Enter') checkPin()">
+      <button class="lock-btn" onclick="checkPin()">Открыть колоду</button>
+      <div class="lock-error" id="lock-error"></div>
+    </div>
+  </div>
+
+  <div id="app-content">
+    <header>
+      <div class="queens-showcase">
+        <div class="queen-frame left">
+          <img src="cards/queen1.jpg" alt="Дама Пик I" onerror="this.style.display='none'">
+          <div class="queen-placeholder"><span>♠ Q</span><small>ARCANA</small></div>
+        </div>
+        <div class="crest-divider">✦</div>
+        <div class="queen-frame right">
+          <img src="cards/queen2.jpg" alt="Дама Пик II" onerror="this.style.display='none'">
+          <div class="queen-placeholder"><span>♠ Q</span><small>OLFACTORIA</small></div>
+        </div>
+      </div>
+
+      <div class="subtitle-top">Ольфакторный навигатор • 22 Архетипа</div>
+      <h1>ARCANA OLFACTORIA</h1>
+      <p class="lead">«Каждый аромат — это застывшая во флаконе судьба. Прислушайтесь к её шёпоту, и карта откроет путь.»</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="setMode('single')">Аромат дня (1 карта)</button>
+      <button class="tab-btn" onclick="setMode('three')">Три грани пути (3 карты)</button>
+      <button class="tab-btn" onclick="setMode('gallery')">Все 22 Аркана</button>
+    </div>
+
+    <main class="stage">
+      <div id="spread-view" class="spread-container">
+        <div class="cards-row" id="cards-container"></div>
+        <button class="action-btn" onclick="reshuffle()">Перетасовать колоду</button>
+        <div class="reading-box" id="reading-box"></div>
+      </div>
+      <div class="gallery-grid" id="gallery-view"></div>
+    </main>
+
+    <footer>ARCANA OLFACTORIA • Лимитированное коллекционное издание • 2026</footer>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
 
