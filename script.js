@@ -26,7 +26,7 @@ async function initPdfs() {
     pdfDoc2 = await pdfjsLib.getDocument('part2.pdf').promise;
     renderCurrentCards();
   } catch (e) {
-    console.warn('PDF ещё не загружены:', e);
+    console.warn('PDF ещё загружаются:', e);
   }
 }
 
@@ -47,21 +47,23 @@ async function getCardImage(cardId) {
   canvas.height = viewport.height;
 
   const ctx = canvas.getContext('2d');
-await page.render({ canvasContext: ctx, viewport }).promise;
+  await page.render({ canvasContext: ctx, viewport }).promise;
 
-if (cardId === 0) {
-  ctx.save();
-  ctx.font = `bold ${Math.round(canvas.width * 0.056)}px "Cinzel", Georgia, serif`;
-  ctx.fillStyle = '#1f160a';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('THE FOOL', canvas.width * 0.5, canvas.height * 0.878);
-  ctx.restore();
+  if (cardId === 0) {
+    ctx.save();
+    ctx.font = `bold ${Math.round(canvas.width * 0.056)}px "Cinzel", Georgia, serif`;
+    ctx.fillStyle = '#1f160a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('THE FOOL', canvas.width * 0.5, canvas.height * 0.878);
+    ctx.restore();
+  }
+
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+  pageCache[cardId] = dataUrl;
+  return dataUrl;
 }
-const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-pageCache[cardId] = dataUrl;
-return dataUrl;
-}
+
 function drawRandom(count) {
   const copy = [...ARCANA];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -209,3 +211,7 @@ async function renderGallery() {
   }
 }
 
+if (!document.getElementById('lock-screen')) {
+  reshuffle();
+  initPdfs();
+}
