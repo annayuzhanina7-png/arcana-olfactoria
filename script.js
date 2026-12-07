@@ -2,6 +2,84 @@ let currentMode = 'single';
 let drawnCards = [];
 let revealed = new Set();
 let foolDataUrl = null;
+let sharedAudioCtx = null;
+
+function getAudioContext() {
+  if (!sharedAudioCtx) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) sharedAudioCtx = new AudioCtx();
+  }
+  if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+    sharedAudioCtx.resume().catch(() => {});
+  }
+  return sharedAudioCtx;
+}
+
+// Звук перетасовки колоды (веерный шелест карт)
+function playShuffleSound() {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  for (let i = 0; i < 9; i++) {
+    const startTime = ctx.currentTime + i * 0.045;
+    const bufferSize = Math.floor(ctx.sampleRate * 0.04);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+
+    for (let j = 0; j < bufferSize; j++) {
+      data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufferSize * 0.35));
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1800 + Math.random() * 600;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.18, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.04);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    noise.start(startTime);
+  }
+}
+
+// Мягкий звук переворота одной карты
+function playFlipSound() {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const startTime = ctx.currentTime;
+  const bufferSize = Math.floor(ctx.sampleRate * 0.06);
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+
+  for (let j = 0; j < bufferSize; j++) {
+    data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufferSize * 0.3));
+  }
+
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 1350;
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.15, startTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.06);
+
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+
+  noise.start(startTime);
+}
 
 function checkPin() {
   const val = document.getElementById('pin-input').value.trim();
@@ -86,6 +164,7 @@ function setMode(mode) {
 }
 
 function reshuffle() {
+  playShuffleSound();
   revealed.clear();
   const box = document.getElementById('reading-box');
   box.classList.remove('visible');
@@ -130,6 +209,7 @@ function reshuffle() {
 
 function flipCard(idx) {
   if (revealed.has(idx)) return;
+  playFlipSound();
   revealed.add(idx);
   document.getElementById(`card-${idx}`).classList.add('flipped');
   const tip = document.getElementById(`tip-${idx}`);
