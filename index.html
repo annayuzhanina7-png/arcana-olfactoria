@@ -391,8 +391,23 @@
       `;
     }
 
-    function renderGallery() {
-      </script>
+        function renderGallery() {
+      const gallery = document.getElementById('gallery-section');
+      gallery.innerHTML = ARCANA.map(c => `
+        <div class="gal-item">
+          <img class="gal-img" id="gal-${c.id}" style="display:none" loading="lazy" alt="${c.en}">
+          <div class="gal-head"><span>${c.roman}. ${c.en}</span><span>${c.ru}</span></div>
+          <div class="gal-perfume">${c.perfume}</div>
+          <div class="gal-notes"><strong>Ноты:</strong> ${c.notes}</div>
+          <div class="gal-msg">«${c.message}»</div>
+        </div>
+      `).join('');
+      ARCANA.forEach(c => {
+        loadSmartImage(document.getElementById(`gal-${c.id}`), `${c.id}`, c.id === 0);
+      });
+    }
+  </script>
+
 
   <script>
   (() => {
