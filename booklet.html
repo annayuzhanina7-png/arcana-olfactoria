@@ -1,1 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Макет книжки ARCANA OLFACTORIA (70x120 мм)</title>
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      background: #1a1620;
+      font-family: Georgia, serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      gap: 24px;
+    }
+
+    .toolbar {
+      background: #120f17;
+      border: 1px solid #d4af37;
+      border-radius: 12px;
+      padding: 14px 22px;
+      color: #f3e5ab;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .print-btn {
+      background: linear-gradient(135deg, #e5c358, #b88d28);
+      color: #14100a;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 24px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .sheet {
+      width: 297mm;
+      height: 210mm;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .sheet-label {
+      position: absolute;
+      top: 12mm;
+      font-size: 11pt;
+      color: #555;
+      letter-spacing: 1px;
+    }
+
+    .bleed-box {
+      width: 146mm;
+      height: 126mm;
+      display: flex;
+      position: relative;
+      border: 0.2mm dashed #999;
+    }
+
+    .fold-line {
+      position: absolute;
+      left: 73mm;
+      top: -6mm;
+      bottom: -6mm;
+      width: 0;
+      border-left: 0.3mm dashed #d4af37;
+      z-index: 20;
+    }
+
+    .fold-tag {
+      position: absolute;
+      top: -11mm;
+      left: 73mm;
+      transform: translateX(-50%);
+      font-size: 7pt;
+      color: #777;
+      text-transform: uppercase;
+    }
+
+    .half-page {
+      width: 73mm;
+      height: 126mm;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .inner-page {
+      background: radial-gradient(circle at center, #22182b 0%, #0e0b12 100%);
+      color: #f5efe6;
+      padding: 8mm 7mm;
+    }
+
+    .inner-frame {
+      width: 100%;
+      height: 100%;
+      border: 0.4mm solid #d4af37;
+      border-radius: 3mm;
+      padding: 6mm 5mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .inner-frame::before {
+      content: "";
+      position: absolute;
+      inset: 1.2mm;
+      border: 0.15mm solid rgba(212, 175, 55, 0.4);
+      border-radius: 2mm;
+      pointer-events: none;
+    }
+
+    .en-title {
+      font-size: 11pt;
+      letter-spacing: 2px;
+      color: #f3e5ab;
+      font-weight: bold;
+      margin-bottom: 1.5mm;
+    }
+
+    .ru-sub {
+      font-size: 7pt;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #d4af37;
+    }
+
+    .divider {
+      color: #d4af37;
+      font-size: 10pt;
+      margin: 2mm 0;
+    }
+
+    .story-text {
+      font-size: 8.2pt;
+      line-height: 1.48;
+      color: #f0e8dc;
+    }
+
+    .story-quote {
+      font-style: italic;
+      font-size: 8pt;
+      color: #f3e5ab;
+      border-top: 0.2mm solid rgba(212, 175, 55, 0.35);
+      border-bottom: 0.2mm solid rgba(212, 175, 55, 0.35);
+      padding: 2.5mm 0;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 2.5mm;
+      border-radius: 2.5mm;
+      border: 0.4mm solid #d4af37;
+      width: 34mm;
+      height: 34mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .hint-box {
+      font-size: 7.2pt;
+      line-height: 1.35;
+      color: #d4af37;
+      font-style: italic;
+    }
+
+    .tiny-copy {
+      font-size: 6pt;
+      color: #9e9382;
+      letter-spacing: 0.5px;
+    }
+
+    @media print {
+      body { background: none; padding: 0; gap: 0; }
+      .toolbar, .sheet-label { display: none; }
+      .sheet { box-shadow: none; page-break-after: always; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <span>Макет книжки <strong>ARCANA OLFACTORIA</strong> • Размер в сложенном виде: 70×120 мм (+3 мм вылеты)</span>
+    <button class="print-btn" onclick="window.print()">Сохранить в PDF / Печать</button>
+  </div>
+
+  <!-- СТОРОНА 1: ОБЛОЖКА -->
+  <div class="sheet">
+    <div class="sheet-label">СТОРОНА 1 (ВНЕШНЯЯ ОБЛОЖКА) • Двухсторонняя печать</div>
+    <div class="bleed-box">
+      <div class="fold-tag">Линия сгиба</div>
+      <div class="fold-line"></div>
+      <div class="half-page">
+        <img class="cover-img" src="queen2.WEBP" alt="Queen 2">
+      </div>
+      <div class="half-page">
+        <img class="cover-img" src="queen1.WEBP" alt="Queen 1">
+      </div>
+    </div>
+  </div>
+
+  <!-- СТОРОНА 2: ВНУТРЕННИЙ РАЗВОРОТ -->
+  <div class="sheet">
+    <div class="sheet-label">СТОРОНА 2 (ВНУТРЕННИЙ РАЗВОРОТ) • Повествование и QR-код</div>
+    <div class="bleed-box">
+      <div class="fold-tag">Линия сгиба</div>
+      <div class="fold-line"></div>
+
+      <div class="half-page inner-page">
+        <div class="inner-frame">
+          <div>
+            <div class="en-title">ARCANA<br>OLFACTORIA</div>
+            <div class="ru-sub">22 парфюмерных архетипа</div>
+          </div>
+          <div class="divider">✦</div>
+          <p class="story-text">
+            Каждый аромат — это застывшая во флаконе судьба. В этой лимитированной коллекции 22 культовых парфюма соединились с классическими архетипами, чтобы стать вашим личным ольфакторным навигатором.
+          </p>
+          <p class="story-quote">
+            «Вытяните карту перед началом дня, чтобы поймать нужное настроение, или найдите идеальный аромат-талисман.»
+          </p>
+          <div class="tiny-copy">LIMITED EDITION • 2026</div>
+        </div>
+      </div>
+
+      <div class="half-page inner-page">
+        <div class="inner-frame">
+          <div>
+            <div class="en-title">DIGITAL GUIDE</div>
+            <div class="ru-sub">Интерактивная колода</div>
+          </div>
+          <p class="story-text" style="font-size: 7.8pt;">
+            Наведите камеру смартфона на QR-код, чтобы открыть цифровую версию <strong>ARCANA OLFACTORIA</strong> и прочитать послание вашей карты:
+          </p>
+          <div class="qr-box">
+            <img src="https://qrserver.com" alt="QR Code">
+          </div>
+          <div class="hint-box">
+            Ключ доступа — год приобретения<br>нашего главного флагманского бренда
+          </div>
+          <div class="tiny-copy">© 2026 AnnaY • @anuki_i</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
 
