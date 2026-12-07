@@ -4,14 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ARCANA OLFACTORIA</title>
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=15" />
 </head>
 <body>
 
+  <!-- Экран входа с пин-кодом и обоими портретами -->
   <div class="lock-screen" id="lock-screen">
-        <div class="lock-card">
+    <div class="lock-card">
       <div class="queens-row" style="margin-bottom: 14px;">
         <div class="queen-card">
+          <img src="queen1.WEBP" alt="Дама Пик I" onerror="this.style.display='none'">
+          <span class="q-fallback">♠ Q</span>
         </div>
         <div class="center-emblem">✦</div>
         <div class="queen-card">
@@ -25,21 +28,11 @@
       <button class="gold-btn" onclick="checkPin()">Открыть колоду</button>
       <div class="error-msg" id="lock-error"></div>
     </div>
- </div>
-<div class="app-wrap" id="app-content">
-    <header class="app-header">
-      <div class="queens-row">
-        <div class="queen-card">
-          <img src="queen1.WEBP" alt="Дама Пик I" onerror="this.style.display='none'">
-          <span class="q-fallback">♠ Q</span>
-        </div>
-        <div class="center-emblem">✦</div>
-        <div class="queen-card">
-          <img src="queen2.WEBP" alt="Дама Пик II" onerror="this.style.display='none'">
-          <span class="q-fallback">♠ Q</span>
-        </div>
-      </div>
+  </div>
 
+  <!-- Основной экран колоды (без дублирования портретов в шапке) -->
+  <div class="app-wrap" id="app-content">
+    <header class="app-header">
       <div class="brand-kicker">Ольфакторный навигатор • 22 Архетипа</div>
       <h1 class="main-title">ARCANA OLFACTORIA</h1>
       <p class="subtitle">Каждый аромат — застывшая во флаконе судьба. Вытяните карту, чтобы услышать её послание.</p>
@@ -60,10 +53,9 @@
       <section id="gallery-section" class="gallery-section"></section>
     </main>
 
-        <footer class="app-footer" style="font-size: 11px; opacity: 0.7;">
+    <footer class="app-footer" style="font-size: 11px; opacity: 0.7;">
       © 2026 AnnaY • <a href="https://t.me" target="_blank" rel="noopener noreferrer" style="color: #d4af37; text-decoration: none;">@anuki_i</a>
     </footer>
->ARCANA OLFACTORIA • Лимитированное издание • 2026</footer>
   </div>
 
   <script>
@@ -90,7 +82,8 @@
       {id:19,roman:"XIX",en:"THE SUN",ru:"Солнце",perfume:"Penhaligon's Solaris",notes:"чёрная смородина, нероли, тиаре, иланг-иланг, сандал и ваниль.",symbol:"Сияющий золотой эликсир с солнечным диском — источник жизненной энергии, радости и успеха.",message:"Выходите в центр сцены и сияйте во всю силу — сейчас время радости и заслуженного признания."},
       {id:20,roman:"XX",en:"JUDGEMENT",ru:"Суд",perfume:"Byredo Blanche",notes:"белая роза, альдегиды, розовый перец, фиалка, нероли, сандал и чистый мускус.",symbol:"Прозрачный флакон в потоке света и перьев — символ очищения и обновления с чистого листа.",message:"Пришло время подвести итог, сбросить груз прошлого и смело шагнуть в новую главу жизни."},
       {id:21,roman:"XXI",en:"THE WORLD",ru:"Мир",perfume:"Nina Ricci Nina",notes:"калабрийский лимон, лайм, карамельное яблоко, пион, пралине и белый кедр.",symbol:"Хрустальное яблоко посреди цветущего сада — возвращение в Райский сад, где все уроки пройдены.",message:"Цикл завершён в полной гармонии. Насладитесь победой — весь мир сейчас открыт перед вами."}
-    ];    let currentMode = 'single';
+    ];
+    let currentMode = 'single';
     let drawnCards = [];
     let revealed = new Set();
     let foolDataUrl = null;
@@ -125,12 +118,11 @@
             canvas.height = tester.height;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(tester, 0, 0);
-                        ctx.font = `bold ${Math.round(canvas.width * 0.048)}px Georgia, serif`;
+            ctx.font = `bold ${Math.round(canvas.width * 0.048)}px Georgia, serif`;
             ctx.fillStyle = '#24180b';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('THE FOOL', canvas.width * 0.5, canvas.height * 0.848);
-
             foolDataUrl = canvas.toDataURL('image/jpeg', 0.92);
             imgEl.src = foolDataUrl;
           } else {
@@ -259,4 +251,3 @@
   </script>
 </body>
 </html>
-
