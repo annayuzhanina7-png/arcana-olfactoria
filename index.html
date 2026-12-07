@@ -127,11 +127,12 @@
             canvas.height = tester.height;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(tester, 0, 0);
-            ctx.font = `bold ${Math.round(canvas.width * 0.056)}px Georgia, serif`;
-            ctx.fillStyle = '#1f160a';
+                        ctx.font = `bold ${Math.round(canvas.width * 0.048)}px Georgia, serif`;
+            ctx.fillStyle = '#24180b';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText('THE FOOL', canvas.width * 0.5, canvas.height * 0.878);
+            ctx.fillText('THE FOOL', canvas.width * 0.5, canvas.height * 0.848);
+
             foolDataUrl = canvas.toDataURL('image/jpeg', 0.92);
             imgEl.src = foolDataUrl;
           } else {
