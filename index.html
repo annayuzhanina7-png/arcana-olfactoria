@@ -1,66 +1,231 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ARCANA OLFACTORIA • Ольфакторный навигатор</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
-  <script src="https://cloudflare.com"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ARCANA OLFACTORIA • Ольфакторный навигатор</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
+<script src="https://jsdelivr.net"></script>
+<style>
+:root{--bg:#120c18;--gold:#d4af37;--gold-light:#f3e5ab;--gold-dim:rgba(212,175,55,.35);--text:#f5efe6;--muted:#b8a99a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at 50% 0%,#261833 0%,var(--bg) 75%);color:var(--text);font-family:'Cormorant Garamond',Georgia,serif;min-height:100vh;overflow-x:hidden}
+.lock-screen{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at center,#241630 0%,#0d0812 100%);display:flex;align-items:center;justify-content:center;padding:20px;transition:opacity .5s,visibility .5s}
+.lock-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.lock-box{width:100%;max-width:380px;background:rgba(29,20,38,.95);border:1px solid var(--gold-dim);border-radius:20px;padding:34px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.8)}
+.lock-crest{font-size:28px;color:var(--gold);margin-bottom:8px}
+.lock-title{font-family:'Cinzel',serif;font-size:20px;letter-spacing:3px;color:var(--gold);margin-bottom:16px}
+.lock-question{font-size:19px;line-height:1.4;margin-bottom:20px}
+.lock-input{width:160px;padding:12px;font-size:26px;letter-spacing:8px;text-align:center;background:#120c18;border:1px solid var(--gold);border-radius:12px;color:var(--gold-light);outline:none;margin:0 auto 18px;display:block}
+.lock-btn{width:100%;padding:14px;background:linear-gradient(135deg,#d4af37,#b58e22);color:#120c18;border:none;border-radius:30px;font-family:inherit;font-size:18px;font-weight:600;cursor:pointer}
+.lock-error{margin-top:12px;min-height:20px;color:#ff7b7b;font-size:16px}
+#app-content{max-width:900px;margin:0 auto;padding:28px 16px 40px;text-align:center}
+.queens-showcase{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:22px}
+.queen-frame{width:96px;height:142px;border-radius:10px;border:1.5px solid var(--gold);background:#1e1528;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
+.queen-frame.left{transform:rotate(-5deg)}.queen-frame.right{transform:rotate(5deg)}
+.queen-frame img{width:100%;height:100%;object-fit:cover;position:relative;z-index:2}
+.queen-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gold);font-family:'Cinzel',serif;z-index:1}
+.queen-placeholder span{font-size:22px}.queen-placeholder small{font-size:9px;letter-spacing:1px;margin-top:4px}
+.crest-divider{color:var(--gold);font-size:20px}
+.subtitle-top{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+h1{font-family:'Cinzel',serif;font-size:28px;letter-spacing:3px;color:var(--gold);margin-bottom:14px}
+.lead{font-size:18px;line-height:1.45;max-width:520px;margin:0 auto 24px}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:22px}
+.tab-btn{padding:12px 20px;border-radius:30px;border:1px solid var(--gold-dim);background:rgba(29,20,38,.7);color:var(--text);font-family:inherit;font-size:16px;cursor:pointer}
+.tab-btn:first-child{width:100%;max-width:260px}
+.tab-btn.active{background:var(--gold);color:#120c18;border-color:var(--gold);font-weight:600}
+.action-btn{padding:12px 28px;border-radius:30px;border:1px solid var(--gold);background:transparent;color:var(--gold-light);font-family:inherit;font-size:17px;cursor:pointer;margin:18px auto;display:inline-block}
+.cards-row{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:10px}
+.tarot-slot{display:flex;flex-direction:column;align-items:center}
+.slot-label{font-size:13px;text-transform:uppercase;letter-spacing:2px;color:var(--gold);margin-bottom:8px}
+.tarot-card{width:155px;height:245px;perspective:1000px;cursor:pointer}
+.tarot-inner{width:100%;height:100%;position:relative;transition:transform .7s;transform-style:preserve-3d}
+.tarot-card.flipped .tarot-inner{transform:rotateY(180deg)}
+.card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;border:1.5px solid var(--gold);padding:14px 10px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 25px rgba(0,0,0,.6)}
+.card-back{background:linear-gradient(145deg,#251734,#140d1c);align-items:center;justify-content:center}
+.card-back-pattern{width:100%;height:100%;border:1px dashed var(--gold-dim);border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gold)}
+.card-back-pattern span{font-size:32px;margin-bottom:8px}.card-back-pattern small{font-size:12px;color:var(--muted)}
+.card-front{background:linear-gradient(180deg,#241830 0%,#160f1f 100%);transform:rotateY(180deg);text-align:center}
+.arcana-num{font-family:'Cinzel',serif;font-size:13px;color:var(--gold)}.arcana-symbol{font-size:34px;margin:4px 0}
+.arcana-name{font-family:'Cinzel',serif;font-size:15px;color:var(--gold-light);line-height:1.2}
+.arcana-notes{font-size:13px;color:var(--muted);font-style:italic;line-height:1.25}
+.reading-box{margin-top:16px;text-align:left;display:flex;flex-direction:column;gap:14px}
+.reading-item,.gallery-card{background:rgba(29,20,38,.85);border:1px solid var(--gold-dim);border-radius:16px;padding:18px}
+.reading-item h3,.gallery-head{font-family:'Cinzel',serif;color:var(--gold);font-size:18px;margin-bottom:6px}
+.gallery-head{display:flex;justify-content:space-between;align-items:center;font-size:16px}
+.reading-notes{color:var(--gold-light);font-size:15px;margin-bottom:10px;font-style:italic}
+.reading-desc{font-size:17px;line-height:1.5}
+.gallery-grid{display:none;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;text-align:left}
+.gallery-grid.active{display:grid}
+footer{margin-top:40px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+</style>
 </head>
 <body>
-
-  <div class="lock-screen" id="lock-screen">
-    <div class="lock-box">
-      <div class="lock-crest">✦</div>
-      <div class="lock-title">ARCANA OLFACTORIA</div>
-      <p class="lock-question">В каком году был приобретен наш главный флагманский бренд?</p>
-      <input type="password" inputmode="numeric" maxlength="4" class="lock-input" id="pin-input" placeholder="••••" onkeydown="if(event.key==='Enter') checkPin()">
-      <button class="lock-btn" onclick="checkPin()">Открыть колоду</button>
-      <div class="lock-error" id="lock-error"></div>
-    </div>
+<div class="lock-screen" id="lock-screen">
+  <div class="lock-box">
+    <div class="lock-crest">✦</div>
+    <div class="lock-title">ARCANA OLFACTORIA</div>
+    <p class="lock-question">Год приобретения флагманского бренда?</p>
+    <input type="password" inputmode="numeric" maxlength="4" class="lock-input" id="pin-input" placeholder="••••" onkeydown="if(event.key==='Enter') checkPin()">
+    <button class="lock-btn" onclick="checkPin()">Открыть колоду</button>
+    <div class="lock-error" id="lock-error"></div>
   </div>
-
-  <div id="app-content">
-    <header>
-      <div class="queens-showcase">
-        <div class="queen-frame left">
-          <img src="queen1.WEBP" alt="Дама Пик I" onerror="this.style.display='none'">
-          <div class="queen-placeholder"><span>♠ Q</span><small>ARCANA</small></div>
-        </div>
-        <div class="crest-divider">✦</div>
-        <div class="queen-frame right">
-          <img src="queen2.WEBP" alt="Дама Пик II" onerror="this.style.display='none'">
-          <div class="queen-placeholder"><span>♠ Q</span><small>OLFACTORIA</small></div>
-        </div>
-      </div>
-
-      <div class="subtitle-top">Ольфакторный навигатор • 22 Архетипа</div>
-      <h1>ARCANA OLFACTORIA</h1>
-      <p class="lead">«Каждый аромат — это застывшая во флаконе судьба. Прислушайтесь к её шёпоту, и карта откроет путь.»</p>
-    </header>
-
-    <div class="tabs">
-      <button class="tab-btn active" onclick="setMode('single')">Аромат дня (1 карта)</button>
-      <button class="tab-btn" onclick="setMode('three')">Три грани пути (3 карты)</button>
-      <button class="tab-btn" onclick="setMode('gallery')">Все 22 Аркана</button>
+</div>
+<div id="app-content">
+  <header>
+    <div class="queens-showcase">
+      <div class="queen-frame left"><img src="queen1.WEBP" alt="Дама Пик I" onerror="this.style.display='none'"><div class="queen-placeholder"><span>♠ Q</span><small>ARCANA</small></div></div>
+      <div class="crest-divider">✦</div>
+      <div class="queen-frame right"><img src="queen2.WEBP" alt="Дама Пик II" onerror="this.style.display='none'"><div class="queen-placeholder"><span>♠ Q</span><small>OLFACTORIA</small></div></div>
     </div>
-
-    <main class="stage">
-      <div id="spread-view" class="spread-container">
-        <div class="cards-row" id="cards-container"></div>
-        <button class="action-btn" onclick="reshuffle()">Перетасовать колоду</button>
-        <div class="reading-box" id="reading-box"></div>
-      </div>
-      <div class="gallery-grid" id="gallery-view"></div>
-    </main>
-
-    <footer>ARCANA OLFACTORIA • Лимитированное коллекционное издание • 2026</footer>
+    <div class="subtitle-top">Ольфакторный навигатор • 22 Архетипа</div>
+    <h1>ARCANA OLFACTORIA</h1>
+    <p class="lead">«Каждый аромат — это застывшая во флаконе судьба. Прислушайтесь к её шёпоту, и карта откроет путь.»</p>
+  </header>
+  <div class="tabs">
+    <button class="tab-btn active" id="btn-single" onclick="setMode('single')">Аромат дня (1 карта)</button>
+    <button class="tab-btn" id="btn-three" onclick="setMode('three')">Три грани пути (3 карты)</button>
+    <button class="tab-btn" id="btn-gallery" onclick="setMode('gallery')">Все 22 Аркана</button>
   </div>
+  <main class="stage">
+    <div id="spread-view" class="spread-container">
+      <div class="cards-row" id="cards-container"></div>
+      <button class="action-btn" onclick="reshuffle()">Перетасовать колоду</button>
+      <div class="reading-box" id="reading-box"></div>
+    </div>
+    <div class="gallery-grid" id="gallery-view"></div>
+  </main>
+  <footer>ARCANA OLFACTORIA • Лимитированное коллекционное издание • 2026</footer>
+</div>
+<script>
+const ARCANA_DECK = [
+  { num: "0", symbol: "🌬️", name: "Шут", notes: "Озон • Зеленый мандарин • Морской бриз", text: "Время сделать шаг в неизвестность с легким сердцем. Свежий поток идей унесет старые сомнения — доверьтесь интуиции и позвольте себе смелый эксперимент." },
+  { num: "I", symbol: "✨", name: "Маг", notes: "Шафран • Черный перец • Кедр", text: "Все стихии и инструменты уже в ваших руках. Сконцентрируйте волю: сейчас идеальный момент, чтобы заявить о себе и превратить замысел в результат." },
+  { num: "II", symbol: "🌙", name: "Верховная Жрица", notes: "Ирис • Ладан • Белый чай", text: "Ответ скрыт в тишине между строк. Не торопите события — прислушайтесь к тонким знакам и внутреннему голосу, который знает правду без лишних слов." },
+  { num: "III", symbol: "🌹", name: "Императрица", notes: "Дамасская роза • Инжир • Ваниль", text: "Расцвет, чувственность и щедрость жизни. Окружите себя красотой и комфортом: всё, во что вы сейчас вложите заботу и любовь, принесет богатые плоды." },
+  { num: "IV", symbol: "👑", name: "Император", notes: "Кожа • Ветивер • Дубовый мох", text: "Время порядка, стратегии и твердых границ. Возьмите управление ситуацией в свои руки — холодный расчет и дисциплина обеспечат надежный фундамент." },
+  { num: "V", symbol: "🕯️", name: "Иерофант", notes: "Мирра • Сандал • Мед", text: "Опора на мудрость, традиции и глубинный смысл. Обратитесь к проверенным принципам или опытному наставнику, чтобы обрести внутреннюю ясность." },
+  { num: "VI", symbol: "💞", name: "Влюбленные", notes: "Тубероза • Персик • Мускус", text: "Выбор, который нужно сделать сердцем. Притяжение, гармония и искренний союз — следуйте за тем, что вызывает подлинный отклик вашей души." },
+  { num: "VII", symbol: "⚡", name: "Колесница", notes: "Бергамот • Имбирь • Металлический аккорд", text: "Стремительный рывок вперед и победа над препятствиями. Держите фокус на цели, не сбавляйте темп — энергия движения сейчас полностью на вашей стороне." },
+  { num: "VIII", symbol: "🦁", name: "Сила", notes: "Амбра • Кашемир • Розовый перец", text: "Настоящая власть не требует крика. Мягкая уверенность, благородство и внутреннее спокойствие помогут приручить любую сложную ситуацию." },
+  { num: "IX", symbol: "🏮", name: "Отшельник", notes: "Сухая древесина • Шалфей • Пачули", text: "Время уединения и честного разговора с собой. Отойдите от внешнего шума, чтобы зажечь собственный фонарь истины и увидеть суть происходящего." },
+  { num: "X", symbol: "🎡", name: "Колесо Фортуны", notes: "Красный апельсин • Кардамон • Бобы тонка", text: "Поворот судьбы и счастливый случай. Будьте готовы поймать волну перемен — цикл обновляется, открывая неожиданные двери." },
+  { num: "XI", symbol: "⚖️", name: "Справедливость", notes: "Белый кедр • Фиалка • Альдегиды", text: "Кристальная честность и баланс причин и следствий. Взвесьте все факты без эмоций — каждое решение сейчас принесет ровно то, что заслужено." },
+  { num: "XII", symbol: "🔮", name: "Повешенный", notes: "Морская соль • Эвкалипт • Серая амбра", text: "Пауза, необходимая для смены угла зрения. Перестаньте бороться с течением: отпустив контроль, вы увидите выход там, где раньше казался тупик." },
+  { num: "XIII", symbol: "🦋", name: "Смерть", notes: "Уд • Черная смородина • Дым", text: "Глубокая трансформация и освобождение. Отжившее уходит, расчищая пространство для новой главы — примите это обновление без сожаления." },
+  { num: "XIV", symbol: "🏺", name: "Умеренность", notes: "Лаванда • Нероли • Белый мускус", text: "Алхимия гармонии и золотая середина. Не спешите: плавное сочетание противоположностей создаст идеальный баланс в делах и чувствах." },
+  { num: "XV", symbol: "🔥", name: "Дьявол", notes: "Горький шоколад • Ром • Кожа", text: "Искушение, страсть и магнетизм. Посмотрите в лицо своим скрытым желаниям — осознав, что вами движет, вы превратите зависимость в личную силу." },
+  { num: "XVI", symbol: "🌩️", name: "Башня", notes: "Грозовой озон • Перец • Обожженное дерево", text: "Внезапное озарение, разрушающее иллюзии. То, что строилось на зыбкой почве, рушится, чтобы вы могли возвести нечто по-настоящему прочное." },
+  { num: "XVII", symbol: "⭐", name: "Звезда", notes: "Жасмин • Груша • Прохладный мускус", text: "Вдохновение, исцеление и тихий свет надежды. Вы на верном пути — доверьтесь своей путеводной звезде, впереди время обновления и ясности." },
+  { num: "XVIII", symbol: "🐺", name: "Луна", notes: "Лотос • Туманный мох • Ваниль", text: "Мир снов, тайн и скрытых эмоций. Не все сейчас очевидно на поверхности — доверяйте предчувствиям и не бойтесь заглянуть в сумерки подсознания." },
+  { num: "XIX", symbol: "☀️", name: "Солнце", notes: "Солнечный нероли • Мандарин • Золотая амбра", text: "Триумф, радость и абсолютная ясность. Время сиять открыто, делиться теплом и наслаждаться заслуженным успехом." },
+  { num: "XX", symbol: "📯", name: "Суд", notes: "Ладан • Белые цветы • Корица", text: "Пробуждение и зов нового уровня. Прошлое подводит итог, освобождая вас для важного решения, которое изменит масштаб вашей жизни." },
+  { num: "XXI", symbol: "🌍", name: "Мир", notes: "Сандал • Флердоранж • Драгоценные смолы", text: "Гармоничное завершение цикла и чувство полноты. Вы собрали все пазлы воедино — перед вами открывается целый мир новых горизонтов." }
+];
+const CORRECT_PIN = "1987";
+let currentMode = "single";
+let currentCards = [];
 
-  <script src="data.js"></script>
-  <script src="script.js"></script>
+function checkPin() {
+  const input = document.getElementById("pin-input");
+  const error = document.getElementById("lock-error");
+  if (input.value.trim() === CORRECT_PIN) {
+    document.getElementById("lock-screen").classList.add("hidden");
+    sessionStorage.setItem("arcana_unlocked", "1");
+    if (typeof confetti === "function") {
+      confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 }, colors: ['#d4af37', '#f3e5ab', '#ffffff'] });
+    }
+  } else {
+    error.textContent = "Неверный год. Попробуйте снова.";
+    input.value = "";
+    input.focus();
+  }
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+  document.getElementById("btn-" + mode).classList.add("active");
+  const spreadView = document.getElementById("spread-view");
+  const galleryView = document.getElementById("gallery-view");
+  if (mode === "gallery") {
+    spreadView.style.display = "none";
+    galleryView.classList.add("active");
+    renderGallery();
+  } else {
+    galleryView.classList.remove("active");
+    spreadView.style.display = "block";
+    reshuffle();
+  }
+}
+
+function reshuffle() {
+  const count = currentMode === "single" ? 1 : 3;
+  const labels = currentMode === "single" ? ["Карта дня"] : ["Прошлое", "Настоящее", "Будущее"];
+  currentCards = shuffleArray(ARCANA_DECK).slice(0, count);
+  const container = document.getElementById("cards-container");
+  const readingBox = document.getElementById("reading-box");
+  container.innerHTML = "";
+  readingBox.innerHTML = "";
+  currentCards.forEach((card, index) => {
+    const slot = document.createElement("div");
+    slot.className = "tarot-slot";
+    slot.innerHTML = `
+      <div class="slot-label">${labels[index]}</div>
+      <div class="tarot-card" id="card-${index}" onclick="flipCard(${index}, '${labels[index]}')">
+        <div class="tarot-inner">
+          <div class="card-face card-back"><div class="card-back-pattern"><span>✦</span><small>Нажмите,<br>чтобы открыть</small></div></div>
+          <div class="card-face card-front">
+            <div class="arcana-num">${card.num}</div>
+            <div class="arcana-symbol">${card.symbol}</div>
+            <div class="arcana-name">${card.name}</div>
+            <div class="arcana-notes">${card.notes}</div>
+          </div>
+        </div>
+      </div>`;
+    container.appendChild(slot);
+  });
+}
+
+function flipCard(index, positionLabel) {
+  const cardEl = document.getElementById("card-" + index);
+  if (!cardEl || cardEl.classList.contains("flipped")) return;
+  cardEl.classList.add("flipped");
+  const card = currentCards[index];
+  const item = document.createElement("div");
+  item.className = "reading-item";
+  item.innerHTML = `<h3>${positionLabel}: ${card.num}. ${card.name}</h3><div class="reading-notes">Ноты: ${card.notes}</div><div class="reading-desc">${card.text}</div>`;
+  document.getElementById("reading-box").appendChild(item);
+}
+
+function renderGallery() {
+  const gallery = document.getElementById("gallery-view");
+  if (gallery.innerHTML.trim() !== "") return;
+  gallery.innerHTML = ARCANA_DECK.map(card => `
+    <div class="gallery-card">
+      <div class="gallery-head"><span>${card.num}. ${card.name}</span><span>${card.symbol}</span></div>
+      <div class="reading-notes">${card.notes}</div>
+      <div class="reading-desc">${card.text}</div>
+    </div>`).join("");
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  if (sessionStorage.getItem("arcana_unlocked") === "1") {
+    document.getElementById("lock-screen").classList.add("hidden");
+  }
+  reshuffle();
+});
+</script>
 </body>
 </html>
-
