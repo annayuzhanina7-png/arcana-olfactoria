@@ -15,6 +15,60 @@
       -webkit-user-drag: none !important;
       pointer-events: none !important;
     }
+
+    .card-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .inline-reading {
+      width: 100%;
+      max-width: 340px;
+      margin-top: 12px;
+      background: linear-gradient(160deg, rgba(30, 25, 40, 0.96), rgba(18, 15, 25, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: left;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      animation: cardSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .inline-reading .read-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f3e09d;
+      margin-bottom: 4px;
+    }
+
+    .inline-reading .read-perfume {
+      font-size: 14px;
+      font-weight: 700;
+      color: #d4af37;
+      margin-bottom: 6px;
+    }
+
+    .inline-reading .read-text {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #e8e3f0;
+      margin-bottom: 5px;
+    }
+
+    .inline-reading .read-quote {
+      font-size: 12.5px;
+      font-style: italic;
+      color: #f3e09d;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(212, 175, 55, 0.25);
+    }
+
+    @keyframes cardSlideIn {
+      0% { opacity: 0; transform: translateY(-12px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
   </style>
 </head>
 <body>
@@ -273,8 +327,10 @@
       playShuffleSound();
       revealed.clear();
       const box = document.getElementById('reading-box');
-      box.classList.remove('visible');
-      box.innerHTML = '';
+      if (box) {
+        box.classList.remove('visible');
+        box.innerHTML = '';
+      }
       const count = currentMode === 'single' ? 1 : 3;
       drawnCards = drawRandom(count);
       const labels = currentMode === 'single'
@@ -301,6 +357,7 @@
             </div>
           </div>
           <div class="tap-tip" id="tip-${idx}">Нажмите на карту</div>
+          <div id="inline-read-${idx}"></div>
         </div>
       `).join('');
       drawnCards.forEach((card, idx) => {
@@ -315,30 +372,23 @@
       revealed.add(idx);
       document.getElementById(`card-${idx}`).classList.add('flipped');
       const tip = document.getElementById(`tip-${idx}`);
-      if (tip) tip.style.visibility = 'hidden';
-      renderReading();
+      if (tip) tip.style.display = 'none';
+      renderCardInline(idx);
     }
 
-    function renderReading() {
-      const box = document.getElementById('reading-box');
-      if (!revealed.size) return;
-      const labels = currentMode === 'single'
-        ? ['Аромат дня']
-        : ['Прошлое (Корни)', 'Настоящее (Сердце)', 'Будущее (Шлейф)'];
-      const sorted = Array.from(revealed).sort((a, b) => a - b);
-      box.innerHTML = sorted.map(idx => {
-        const c = drawnCards[idx];
-        return `
-          <div class="read-block">
-            <div class="read-title">${currentMode === 'three' ? labels[idx] + ' • ' : ''}${c.roman}. ${c.en} (${c.ru})</div>
-            <div class="read-perfume">${c.perfume}</div>
-            <div class="read-text"><strong>Ноты:</strong> ${c.notes}</div>
-            <div class="read-text"><strong>Символика:</strong> ${c.symbol}</div>
-            <div class="read-quote">«${c.message}»</div>
-          </div>
-        `;
-      }).join('');
-      box.classList.add('visible');
+    function renderCardInline(idx) {
+      const slot = document.getElementById(`inline-read-${idx}`);
+      if (!slot) return;
+      const c = drawnCards[idx];
+      slot.innerHTML = `
+        <div class="inline-reading">
+          <div class="read-title">${c.roman}. ${c.en} (${c.ru})</div>
+          <div class="read-perfume">${c.perfume}</div>
+          <div class="read-text"><strong>Ноты:</strong> ${c.notes}</div>
+          <div class="read-text"><strong>Символика:</strong> ${c.symbol}</div>
+          <div class="read-quote">«${c.message}»</div>
+        </div>
+      `;
     }
 
     function renderGallery() {
