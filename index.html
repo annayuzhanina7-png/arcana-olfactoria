@@ -4,11 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ARCANA OLFACTORIA</title>
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=12" />
 </head>
 <body>
 
-  <!-- Экран входа -->
   <div class="lock-screen" id="lock-screen">
     <div class="lock-card">
       <div class="gold-star">✦</div>
@@ -20,7 +19,6 @@
     </div>
   </div>
 
-  <!-- Основной экран -->
   <div class="app-wrap" id="app-content">
     <header class="app-header">
       <div class="queens-row">
@@ -47,37 +45,207 @@
     </nav>
 
     <main class="main-stage">
-      <!-- Режим расклада -->
       <section id="spread-section" class="spread-section">
         <div class="cards-deck" id="cards-container"></div>
         <button class="outline-btn" onclick="reshuffle()">Перетасовать колоду</button>
         <div class="reading-panel" id="reading-box"></div>
       </section>
-
-      <!-- Галерея -->
       <section id="gallery-section" class="gallery-section"></section>
     </main>
 
-    <footer class="app-footer">
-      ARCANA OLFACTORIA • Лимитированное издание • 2026
-    </footer>
+    <footer class="app-footer">ARCANA OLFACTORIA • Лимитированное издание • 2026</footer>
   </div>
 
- <script src="data.js?v=11"></script>
-<script src="script.js?v=11"></script>
-<script>
-  window.checkPin = function() {
-    const val = document.getElementById('pin-input').value.trim();
-    const err = document.getElementById('lock-error');
-    if (val === '1987') {
-      document.getElementById('lock-screen').style.display = 'none';
-      document.getElementById('app-content').style.display = 'flex';
-      if (typeof reshuffle === 'function') reshuffle();
-    } else {
-      err.textContent = 'Неверный год. Попробуйте ещё раз.';
+  <script>
+    const ARCANA = [
+      {id:0,roman:"0",en:"THE FOOL",ru:"Шут",perfume:"Carolina Herrera La Bomba",notes:"питайя, красный пион, франжипани и ваниль.",symbol:"Крылья бабочки — лёгкость полёта, свобода от привязанностей и готовность выпорхнуть в новую жизнь.",message:"Сделайте смелый шаг в неизвестное с лёгким сердцем — мир готов поддержать ваш полёт."},
+      {id:1,roman:"I",en:"THE MAGICIAN",ru:"Маг",perfume:"Penhaligon's Potions & Remedies",notes:"имбирь, роза, лаванда, сандал, чёрный перец, ладан, клевер и османтус.",symbol:"Пять аптекарских эликсиров под знаком бесконечности (∞) олицетворяют управление стихиями и состояниями.",message:"В вашей лаборатории жизни собраны все эликсиры успеха — смело творите реальность."},
+      {id:2,roman:"II",en:"THE HIGH PRIESTESS",ru:"Жрица",perfume:"Christian Louboutin Fétiche",notes:"чёрный ирис, тубероза, кожа, пачули и амбра.",symbol:"Острый колпачок пронзает завесу иллюзий, а гранёное стекло хранит тайну — символ глубокой интуиции.",message:"Ответ уже живёт внутри вас. Замедлитесь и доверьтесь внутреннему голосу."},
+      {id:3,roman:"III",en:"THE EMPRESS",ru:"Императрица",perfume:"Jean Paul Gaultier Divine",notes:"белая лилия, морская соль, безе, иланг-иланг и мускус.",symbol:"Золотой корсет среди лилий и жемчуга воспевает торжество женственности и царственного изобилия.",message:"Позвольте себе расцвести, принимать дары мира и наслаждаться собственной чувственностью."},
+      {id:4,roman:"IV",en:"THE EMPEROR",ru:"Император",perfume:"Rabanne Invictus",notes:"морской аккорд, грейпфрут, лавровый лист, гваяковое дерево и амбра.",symbol:"Серебряный кубок победителя символизирует твёрдый характер, контроль и заслуженный триумф.",message:"Возьмите бразды правления в свои руки — дисциплина и ясность целей приведут к победе."},
+      {id:5,roman:"V",en:"THE HIEROPHANT",ru:"Иерофант",perfume:"Penhaligon's The Dandy",notes:"виски, бергамот, малина, цитрон, дуб, кедр и пачули.",symbol:"Флакон в стиле ар-деко с чёрным бантом воплощает атмосферу закрытого клуба и мудрость наставника.",message:"Опирайтесь на проверенные принципы и кодекс чести — истинный авторитет не нуждается в суете."},
+      {id:6,roman:"VI",en:"THE LOVERS",ru:"Влюблённые",perfume:"Rabanne Fame Pink & Phantom Rock",notes:"ревень, спелая ежевика, роза, розовый перец, пачули, мускус и сандал.",symbol:"Чёрный робот Phantom Rock и золотая Fame Pink держатся за руки — контраст характеров создаёт идеальный союз.",message:"Противоположности притягиваются, создавая баланс — смело выбирайте то, что отзывается в сердце."},
+      {id:7,roman:"VII",en:"THE CHARIOT",ru:"Колесница",perfume:"Penhaligon's Trade Routes",notes:"уд, шафран, дамасская роза, чёрный чай, специи, ладан и кедр.",symbol:"Пять флаконов Trade Routes на фоне парусников — образ великих экспедиций и выхода за горизонты.",message:"Не бойтесь амбициозных маршрутов — твёрдый курс приведёт вас к триумфу."},
+      {id:8,roman:"VIII",en:"STRENGTH",ru:"Сила",perfume:"Carolina Herrera Good Girl",notes:"тубероза, жасмин самбак, бобы тонка, какао, миндаль и кофе.",symbol:"Туфелька на шпильке на глыбе льда с жасмином — мягкая женская сила, способная растопить любой холод.",message:"Ваша главная мощь — в спокойной уверенности, достоинстве и искусстве мягкого влияния."},
+      {id:9,roman:"IX",en:"THE HERMIT",ru:"Отшельник",perfume:"L'Artisan Parfumeur La Cérémonie de l'Encens",notes:"ладан, мирра, кедр, чёрный перец и древесные смолы.",symbol:"Глухой чёрный сосуд скрывает содержимое от суеты мира — уединение, тишина и поиск истины.",message:"Сделайте паузу в шуме дней — в уединении к вам придёт самое точное озарение."},
+      {id:10,roman:"X",en:"WHEEL OF FORTUNE",ru:"Колесо Фортуны",perfume:"Rabanne Olympéa",notes:"солёная ваниль, водяной жасмин, зелёный мандарин, цветок имбиря и сандал.",symbol:"Округлый сосуд в центре золотой астролябии напоминает солнечный диск судьбы и венец победителя.",message:"Колесо судьбы поворачивается в вашу пользу — не упустите счастливый шанс."},
+      {id:11,roman:"XI",en:"JUSTICE",ru:"Справедливость",perfume:"Carolina Herrera Confidential",notes:"дамасская роза, уд, шафран, амбра, сандал и пачули.",symbol:"Четыре архитектурных флакона по обе стороны от весов — структура, беспристрастность и равновесие.",message:"Действуйте честно и взвешенно — каждое решение закладывает справедливый результат на будущее."},
+      {id:12,roman:"XII",en:"THE HANGED MAN",ru:"Повешенный",perfume:"Jean Paul Gaultier Scandal",notes:"мёд, гардения, красный апельсин, карамель, жасмин и пачули.",symbol:"Золотые ножки, направленные вверх вместо крышки — чтобы увидеть выход, нужно сменить угол зрения.",message:"Отпустите контроль и посмотрите на ситуацию под непривычным углом — именно там скрыто решение."},
+      {id:13,roman:"XIII",en:"DEATH",ru:"Смерть",perfume:"Penhaligon's The Tragedy of Lord George",notes:"бренди, древесные ноты, бобы тонка, амбра и мыльный аккорд.",symbol:"Благородный олень с ветвистыми рогами — символ обновления и перехода на новый жизненный этап.",message:"Не держитесь за то, что исчерпало себя — освободите место для новой, сильной версии себя."},
+      {id:14,roman:"XIV",en:"TEMPERANCE",ru:"Умеренность",perfume:"Rabanne Million Gold & Million Gold For Her",notes:"белые цветы, искристая роза, минеральный мускус, сандал и специи.",symbol:"Золотой слиток и кристалл, соединённые единой цепью — алхимическое слияние мужской и женской энергий.",message:"Сохраняйте внутреннюю гармонию и золотую середину — неспешная алхимия даёт лучший результат."},
+      {id:15,roman:"XV",en:"THE DEVIL",ru:"Дьявол",perfume:"Jean Paul Gaultier Le Beau",notes:"кокосовое дерево, бергамот, бобы тонка и зелёные аккорды.",symbol:"Мужской торс с рожками и золотым фиговым листом воплощает первозданный соблазн и амбиции.",message:"Признайте свои истинные желания, но помните: вы сами выбираете, управлять ли страстями."},
+      {id:16,roman:"XVI",en:"THE TOWER",ru:"Башня",perfume:"Carolina Herrera Bad Boy",notes:"чёрный и белый перец, бергамот, кедр, шалфей, бобы тонка и какао.",symbol:"Чёрно-золотая молния, вонзающаяся в землю — разряд правды, который разрушает всё фальшивое.",message:"Не бойтесь внезапных перемен — рушится лишь то, что больше не могло служить вам опорой."},
+      {id:17,roman:"XVII",en:"THE STAR",ru:"Звезда",perfume:"Nina Ricci L'Air du Temps",notes:"гвоздика, гардения, роза, жасмин, сандал и мускус.",symbol:"Хрустальные голубки мира, устремлённые к звёздам — чистота помыслов, надежда и путеводный свет.",message:"Верьте в свою путеводную звезду — после любой бури наступает время исцеления и вдохновения."},
+      {id:18,roman:"XVIII",en:"THE MOON",ru:"Луна",perfume:"Penhaligon's Luna",notes:"горький апельсин, можжевельник, роза, жасмин, пихтовый бальзам и серая амбра.",symbol:"Перламутровый флакон с полумесяцем отражает мир снов, интуиции и тайных переживаний.",message:"Не торопите события в сумерках неопределённости — доверьтесь снам, предчувствиям и знакам."},
+      {id:19,roman:"XIX",en:"THE SUN",ru:"Солнце",perfume:"Penhaligon's Solaris",notes:"чёрная смородина, нероли, тиаре, иланг-иланг, сандал и ваниль.",symbol:"Сияющий золотой эликсир с солнечным диском — источник жизненной энергии, радости и успеха.",message:"Выходите в центр сцены и сияйте во всю силу — сейчас время радости и заслуженного признания."},
+      {id:20,roman:"XX",en:"JUDGEMENT",ru:"Суд",perfume:"Byredo Blanche",notes:"белая роза, альдегиды, розовый перец, фиалка, нероли, сандал и чистый мускус.",symbol:"Прозрачный флакон в потоке света и перьев — символ очищения и обновления с чистого листа.",message:"Пришло время подвести итог, сбросить груз прошлого и смело шагнуть в новую главу жизни."},
+      {id:21,roman:"XXI",en:"THE WORLD",ru:"Мир",perfume:"Nina Ricci Nina",notes:"калабрийский лимон, лайм, карамельное яблоко, пион, пралине и белый кедр.",symbol:"Хрустальное яблоко посреди цветущего сада — возвращение в Райский сад, где все уроки пройдены.",message:"Цикл завершён в полной гармонии. Насладитесь победой — весь мир сейчас открыт перед вами."}
+    ];    let currentMode = 'single';
+    let drawnCards = [];
+    let revealed = new Set();
+    let foolDataUrl = null;
+
+    function checkPin() {
+      const val = document.getElementById('pin-input').value.trim();
+      const err = document.getElementById('lock-error');
+      if (val === '1987') {
+        document.getElementById('lock-screen').style.display = 'none';
+        document.getElementById('app-content').style.display = 'flex';
+        reshuffle();
+      } else {
+        err.textContent = 'Неверный год. Попробуйте ещё раз.';
+      }
     }
-  };
-</script>
- 
+
+    function loadSmartImage(imgEl, baseName, addFoolTitle) {
+      if (!imgEl) return;
+      if (addFoolTitle && foolDataUrl) {
+        imgEl.src = foolDataUrl;
+        imgEl.style.display = 'block';
+        return;
+      }
+      const tryExt = (exts) => {
+        if (!exts.length) { imgEl.style.display = 'none'; return; }
+        const src = `${baseName}.${exts[0]}`;
+        const tester = new Image();
+        tester.onload = () => {
+          if (addFoolTitle) {
+            const canvas = document.createElement('canvas');
+            canvas.width = tester.width;
+            canvas.height = tester.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(tester, 0, 0);
+            ctx.font = `bold ${Math.round(canvas.width * 0.056)}px Georgia, serif`;
+            ctx.fillStyle = '#1f160a';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('THE FOOL', canvas.width * 0.5, canvas.height * 0.878);
+            foolDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+            imgEl.src = foolDataUrl;
+          } else {
+            imgEl.src = src;
+          }
+          imgEl.style.display = 'block';
+        };
+        tester.onerror = () => tryExt(exts.slice(1));
+        tester.src = src;
+      };
+      tryExt(['jpg', 'JPG', 'webp', 'WEBP', 'png']);
+    }
+
+    function drawRandom(count) {
+      const copy = [...ARCANA];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, count);
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('tab-single').classList.toggle('active', mode === 'single');
+      document.getElementById('tab-three').classList.toggle('active', mode === 'three');
+      document.getElementById('tab-gallery').classList.toggle('active', mode === 'gallery');
+      const spread = document.getElementById('spread-section');
+      const gallery = document.getElementById('gallery-section');
+      if (mode === 'gallery') {
+        spread.style.display = 'none';
+        gallery.classList.add('visible');
+        renderGallery();
+      } else {
+        spread.style.display = 'flex';
+        gallery.classList.remove('visible');
+        reshuffle();
+      }
+    }
+
+    function reshuffle() {
+      revealed.clear();
+      const box = document.getElementById('reading-box');
+      box.classList.remove('visible');
+      box.innerHTML = '';
+      const count = currentMode === 'single' ? 1 : 3;
+      drawnCards = drawRandom(count);
+      const labels = currentMode === 'single'
+        ? ['Ваш аромат-талисман']
+        : ['1. Прошлое (Корни)', '2. Настоящее (Сердце)', '3. Будущее (Шлейф)'];
+      const container = document.getElementById('cards-container');
+      container.innerHTML = drawnCards.map((card, idx) => `
+        <div class="card-unit">
+          <div class="unit-label">${labels[idx]}</div>
+          <div class="tarot-card" id="card-${idx}" onclick="flipCard(${idx})">
+            <div class="tarot-inner">
+              <div class="card-side card-back">
+                <img id="back-${idx}" style="display:none" alt="Рубашка">
+                <div class="back-pattern">✦</div>
+              </div>
+              <div class="card-side card-front">
+                <img id="front-${idx}" style="display:none" alt="${card.en}">
+                <div class="front-fallback">
+                  <div class="fb-roman">${card.roman}</div>
+                  <div class="fb-perfume">${card.perfume}</div>
+                  <div class="fb-ribbon">${card.en}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tap-tip" id="tip-${idx}">Нажмите на карту</div>
+        </div>
+      `).join('');
+      drawnCards.forEach((card, idx) => {
+        loadSmartImage(document.getElementById(`back-${idx}`), 'back', false);
+        loadSmartImage(document.getElementById(`front-${idx}`), `${card.id}`, card.id === 0);
+      });
+    }
+
+    function flipCard(idx) {
+      if (revealed.has(idx)) return;
+      revealed.add(idx);
+      document.getElementById(`card-${idx}`).classList.add('flipped');
+      const tip = document.getElementById(`tip-${idx}`);
+      if (tip) tip.style.visibility = 'hidden';
+      renderReading();
+    }
+
+    function renderReading() {
+      const box = document.getElementById('reading-box');
+      if (!revealed.size) return;
+      const labels = currentMode === 'single'
+        ? ['Аромат дня']
+        : ['Прошлое (Корни)', 'Настоящее (Сердце)', 'Будущее (Шлейф)'];
+      const sorted = Array.from(revealed).sort((a, b) => a - b);
+      box.innerHTML = sorted.map(idx => {
+        const c = drawnCards[idx];
+        return `
+          <div class="read-block">
+            <div class="read-title">${currentMode === 'three' ? labels[idx] + ' • ' : ''}${c.roman}. ${c.en} (${c.ru})</div>
+            <div class="read-perfume">${c.perfume}</div>
+            <div class="read-text"><strong>Ноты:</strong> ${c.notes}</div>
+            <div class="read-text"><strong>Символика:</strong> ${c.symbol}</div>
+            <div class="read-quote">«${c.message}»</div>
+          </div>
+        `;
+      }).join('');
+      box.classList.add('visible');
+    }
+
+    function renderGallery() {
+      const gallery = document.getElementById('gallery-section');
+      gallery.innerHTML = ARCANA.map(c => `
+        <div class="gal-item">
+          <img class="gal-img" id="gal-${c.id}" style="display:none" loading="lazy" alt="${c.en}">
+          <div class="gal-head"><span>${c.roman}. ${c.en}</span><span>${c.ru}</span></div>
+          <div class="gal-perfume">${c.perfume}</div>
+          <div class="gal-notes"><strong>Ноты:</strong> ${c.notes}</div>
+          <div class="gal-msg">«${c.message}»</div>
+        </div>
+      `).join('');
+      ARCANA.forEach(c => {
+        loadSmartImage(document.getElementById(`gal-${c.id}`), `${c.id}`, c.id === 0);
+      });
+    }
+  </script>
 </body>
 </html>
+
