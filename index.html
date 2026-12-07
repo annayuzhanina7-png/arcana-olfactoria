@@ -2,62 +2,111 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ARCANA OLFACTORIA • Ольфакторный навигатор</title>
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://jsdelivr.net"></script>
 </head>
 <body>
 
+  <!-- Экран блокировки -->
   <div class="lock-screen" id="lock-screen">
-    <div class="lock-box">
-      <div class="lock-crest">✦</div>
+    <div class="fortune-frame lock-box">
+      <div class="corner tl">✦</div><div class="corner tr">✦</div>
+      <div class="corner bl">✦</div><div class="corner br">✦</div>
+      <div class="roman-badge">X</div>
       <div class="lock-title">ARCANA OLFACTORIA</div>
-      <p class="lock-question">В каком году был приобретен наш главный флагманский бренд?</p>
+      <p class="lock-question">Год приобретения флагманского бренда?</p>
       <input type="password" inputmode="numeric" maxlength="4" class="lock-input" id="pin-input" placeholder="••••" onkeydown="if(event.key==='Enter') checkPin()">
-      <button class="lock-btn" onclick="checkPin()">Открыть колоду</button>
+      <button class="gold-plate-btn" onclick="checkPin()">ОТКРЫТЬ КОЛОДУ</button>
       <div class="lock-error" id="lock-error"></div>
     </div>
   </div>
 
+  <!-- Основной экран -->
   <div id="app-content">
-    <header>
-      <div class="queens-showcase">
-        <div class="queen-frame left">
-          <img src="queen1.WEBP" alt="Дама Пик I" onerror="this.style.display='none'">
-          <div class="queen-placeholder"><span>♠ Q</span><small>ARCANA</small></div>
-        </div>
-        <div class="crest-divider">✦</div>
-        <div class="queen-frame right">
-          <img src="queen2.WEBP" alt="Дама Пик II" onerror="this.style.display='none'">
-          <div class="queen-placeholder"><span>♠ Q</span><small>OLFACTORIA</small></div>
-        </div>
-      </div>
-
+    <header class="fortune-header">
       <div class="subtitle-top">Ольфакторный навигатор • 22 Архетипа</div>
       <h1>ARCANA OLFACTORIA</h1>
-      <p class="lead">«Каждый аромат — это застывшая во флаконе судьба. Прислушайтесь к её шёпоту, и карта откроет путь.»</p>
+      <p class="lead">«Каждый аромат — это застывшая во флаконе судьба. Коснитесь карты, чтобы услышать её голос.»</p>
     </header>
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="setMode('single')">Аромат дня (1 карта)</button>
-      <button class="tab-btn" onclick="setMode('three')">Три грани пути (3 карты)</button>
-      <button class="tab-btn" onclick="setMode('gallery')">Все 22 Аркана</button>
-    </div>
+    <!-- Главный портал по образу карты Колесо Фортуны -->
+    <section id="home-portal" class="fortune-frame portal-card">
+      <div class="corner tl">✦</div><div class="corner tr">✦</div>
+      <div class="corner bl">✦</div><div class="corner br">✦</div>
+      <div class="roman-badge">X</div>
 
-    <main class="stage">
-      <div id="spread-view" class="spread-container">
-        <div class="cards-row" id="cards-container"></div>
-        <button class="action-btn" onclick="reshuffle()">Перетасовать колоду</button>
-        <div class="reading-box" id="reading-box"></div>
+      <div class="portal-triptych">
+        <!-- Левая карта: 3 карты -->
+        <div class="portal-item side-queen" onclick="openSpread('three')">
+          <div class="card-img-wrap">
+            <img src="queen1.WEBP" alt="Три грани пути" onerror="this.style.display='none'">
+            <div class="fallback-label">♠ Q<br><small>3 КАРТЫ</small></div>
+          </div>
+          <span class="portal-caption">Три грани пути<br><small>(3 карты)</small></span>
+        </div>
+
+        <!-- Центр: Рубашка -> Вся колода -->
+        <div class="portal-item center-back" onclick="openGallery()">
+          <div class="card-img-wrap back-wrap">
+            <img src="back.JPG" alt="Вся колода" onerror="this.onerror=null; this.src='back.WEBP';">
+            <div class="fallback-label">✦<br><small>22 АРКАНА</small></div>
+          </div>
+          <span class="portal-caption">Вся колода<br><small>(22 Аркана)</small></span>
+        </div>
+
+        <!-- Правая карта: 1 карта -->
+        <div class="portal-item side-queen" onclick="openSpread('single')">
+          <div class="card-img-wrap">
+            <img src="queen2.WEBP" alt="Аромат дня" onerror="this.style.display='none'">
+            <div class="fallback-label">♠ Q<br><small>1 КАРТА</small></div>
+          </div>
+          <span class="portal-caption">Аромат дня<br><small>(1 карта)</small></span>
+        </div>
       </div>
-      <div class="gallery-grid" id="gallery-view"></div>
-    </main>
+
+      <div class="gold-plate-static">WHEEL OF FORTUNE • ARCANA</div>
+    </section>
+
+    <!-- Экран расклада (1 или 3 карты) -->
+    <section id="spread-view" class="sub-view hidden">
+      <div class="nav-bar">
+        <button class="nav-back-btn" onclick="goHome()">← На главную</button>
+        <h2 id="spread-title">Аромат дня</h2>
+      </div>
+      <div class="cards-row" id="cards-container"></div>
+      <button class="gold-plate-btn small" onclick="reshuffle()">Перетасовать колоду</button>
+      <div class="reading-box" id="reading-box"></div>
+    </section>
+
+    <!-- Экран всей колоды (таблица 22 карт) -->
+    <section id="gallery-view" class="sub-view hidden">
+      <div class="nav-bar">
+        <button class="nav-back-btn" onclick="goHome()">← На главную</button>
+        <h2>22 Старших Аркана</h2>
+      </div>
+      <p class="gallery-hint">Нажмите на карту, чтобы выдвинуть её, и нажмите ещё раз, чтобы открыть расшифровку.</p>
+      <div class="gallery-table-grid" id="gallery-grid"></div>
+    </section>
 
     <footer>ARCANA OLFACTORIA • Лимитированное коллекционное издание • 2026</footer>
   </div>
 
-  <script src="data.js?v=6"></script>
-  <script src="script.js?v=6"></script>
-  <script src="https://unpkg.com" defer onload="initPdfs()"></script>
+  <!-- Модальное окно расшифровки карты из галереи -->
+  <div class="modal-overlay hidden" id="card-modal" onclick="closeModal(event)">
+    <div class="fortune-frame modal-card" onclick="event.stopPropagation()">
+      <div class="corner tl">✦</div><div class="corner tr">✦</div>
+      <div class="corner bl">✦</div><div class="corner br">✦</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
