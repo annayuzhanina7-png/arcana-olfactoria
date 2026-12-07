@@ -1,212 +1,159 @@
-let pdfDoc1 = null;
-let pdfDoc2 = null;
-const pageCache = {};
-let currentMode = 'single';
-let drawnCards = [];
-let revealedIndices = new Set();
+const CORRECT_PIN = "1987";
+let currentMode = "single";
+let currentCards = [];
+let pulledCardId = null;
 
+// Проверка пин-кода
 function checkPin() {
-  const val = document.getElementById('pin-input').value.trim();
-  const err = document.getElementById('lock-error');
-  if (val === '1987') {
-    document.getElementById('lock-screen').style.display = 'none';
-    document.getElementById('app-content').style.display = 'flex';
-    reshuffle();
-    initPdfs();
+  const input = document.getElementById("pin-input");
+  const error = document.getElementById("lock-error");
+  if (input.value.trim() === CORRECT_PIN) {
+    document.getElementById("lock-screen").classList.add("hidden");
+    sessionStorage.setItem("arcana_unlocked", "1");
+    if (typeof confetti === "function") {
+      confetti({ particleCount: 65, spread: 70, origin: { y: 0.6 }, colors: ['#d4af37', '#f3e5ab', '#ffffff'] });
+    }
   } else {
-    err.textContent = 'Неверный год. Попробуйте ещё раз.';
+    error.textContent = "Неверный год. Попробуйте снова.";
+    input.value = "";
+    input.focus();
   }
 }
 
-async function initPdfs() {
-  if (typeof pdfjsLib === 'undefined' || (pdfDoc1 && pdfDoc2)) return;
-  try {
-    pdfDoc1 = await pdfjsLib.getDocument({ url: 'part1.pdf', disableWorker: true }).promise;
-    pdfDoc2 = await pdfjsLib.getDocument({ url: 'part2.pdf', disableWorker: true }).promise;
-    renderCurrentCards();
-    if (currentMode === 'gallery') renderGallery();
-  } catch (e) {
-    console.error('Ошибка загрузки PDF:', e);
-  }
+// Навигация между экранами
+function goHome() {
+  document.getElementById("spread-view").classList.add("hidden");
+  document.getElementById("gallery-view").classList.add("hidden");
+  document.getElementById("home-portal").classList.remove("hidden");
 }
 
-async function getCardImage(cardId) {
-  if (pageCache[cardId]) return pageCache[cardId];
-  let doc = null;
-  let pageNum = 1;
-
-  if (cardId === 'back') { doc = pdfDoc2; pageNum = 11; }
-  else if (cardId <= 11) { doc = pdfDoc1; pageNum = cardId + 1; }
-  else { doc = pdfDoc2; pageNum = cardId - 11; }
-
-  if (!doc) return null;
-  const page = await doc.getPage(pageNum);
-  const viewport = page.getViewport({ scale: 1.5 });
-  const canvas = document.createElement('canvas');
-  canvas.width = viewport.width;
-  canvas.height = viewport.height;
-
-  const ctx = canvas.getContext('2d');
-  await page.render({ canvasContext: ctx, viewport }).promise;
-
-  if (cardId === 0) {
-    ctx.save();
-    ctx.font = `bold ${Math.round(canvas.width * 0.056)}px Georgia, serif`;
-    ctx.fillStyle = '#1f160a';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('THE FOOL', canvas.width * 0.5, canvas.height * 0.878);
-    ctx.restore();
-  }
-
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-  pageCache[cardId] = dataUrl;
-  return dataUrl;
+function openSpread(mode) {
+  currentMode = mode;
+  document.getElementById("home-portal").classList.add("hidden");
+  document.getElementById("gallery-view").classList.add("hidden");
+  document.getElementById("spread-view").classList.remove("hidden");
+  document.getElementById("spread-title").textContent =
+    mode === "single" ? "Аромат дня (1 карта)" : "Три грани пути (3 карты)";
+  reshuffle();
 }
 
-function drawRandom(count) {
-  const copy = [...ARCANA];
+function openGallery() {
+  document.getElementById("home-portal").classList.add("hidden");
+  document.getElementById("spread-view").classList.add("hidden");
+  document.getElementById("gallery-view").classList.remove("hidden");
+  pulledCardId = null;
+  renderGallery();
+}
+
+// Перемешивание колоды
+function shuffleArray(arr) {
+  const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  return copy.slice(0, count);
-}
-
-function setMode(mode) {
-  currentMode = mode;
-  document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
-    btn.classList.toggle('active',
-      (mode === 'single' && idx === 0) ||
-      (mode === 'three' && idx === 1) ||
-      (mode === 'gallery' && idx === 2)
-    );
-  });
-
-  const spreadView = document.getElementById('spread-view');
-  const galleryView = document.getElementById('gallery-view');
-
-  if (mode === 'gallery') {
-    spreadView.style.display = 'none';
-    galleryView.classList.add('visible');
-    renderGallery();
-  } else {
-    spreadView.style.display = 'flex';
-    galleryView.classList.remove('visible');
-    reshuffle();
-  }
+  return copy;
 }
 
 function reshuffle() {
-  revealedIndices.clear();
-  const readingBox = document.getElementById('reading-box');
-  readingBox.classList.remove('visible');
-  readingBox.innerHTML = '';
+  const count = currentMode === "single" ? 1 : 3;
+  const labels = currentMode === "single" ? ["Ваш аромат-талисман"] : ["Прошлое", "Настоящее", "Будущее"];
+  currentCards = shuffleArray(ARCANA_DECK).slice(0, count);
 
-  const count = currentMode === 'single' ? 1 : 3;
-  drawnCards = drawRandom(count);
+  const container = document.getElementById("cards-container");
+  const readingBox = document.getElementById("reading-box");
+  container.innerHTML = "";
+  readingBox.innerHTML = "";
 
-  const labels = currentMode === 'single'
-    ? ['Ваш аромат-талисман']
-    : ['1. Прошлое (Корни)', '2. Настоящее (Сердце)', '3. Будущее (Шлейф)'];
-
-  const container = document.getElementById('cards-container');
-  container.innerHTML = drawnCards.map((card, idx) => `
-    <div class="card-slot">
-      <div class="slot-label">${labels[idx]}</div>
-      <div class="tarot-card" id="card-${idx}" onclick="flipCard(${idx})">
-        <div class="tarot-card-inner">
+  currentCards.forEach((card, index) => {
+    const slot = document.createElement("div");
+    slot.className = "tarot-slot";
+    slot.innerHTML = `
+      <div class="slot-label">${labels[index]}</div>
+      <div class="tarot-card" id="card-${index}" onclick="flipCard(${index}, '${labels[index]}')">
+        <div class="tarot-inner">
           <div class="card-face card-back">
-            <img id="back-img-${idx}" style="display:none" alt="Рубашка">
-            <div class="back-ornament"><div class="compass-star">✦</div></div>
+            <img src="back.JPG" alt="Рубашка" onerror="this.onerror=null; this.src='back.WEBP';">
           </div>
           <div class="card-face card-front">
-            <img class="art-img" id="front-img-${idx}" style="display:none" alt="${card.en}">
-            <div class="fallback-art">
-              <div class="arcana-num">${card.roman}</div>
-              <div class="perfume-badge">${card.perfume}</div>
-              <div class="arcana-title-ribbon">${card.en}</div>
+            <img src="${card.id}.JPG" alt="${card.name}" onerror="this.onerror=null; this.src='${card.id}.WEBP';">
+            <div class="card-front-overlay">
+              <strong>${card.roman}. ${card.name}</strong>
+              <small>${card.en}</small>
             </div>
           </div>
         </div>
       </div>
-      <div class="tap-caption" id="hint-${idx}">Нажмите на карту, чтобы открыть</div>
-    </div>
-  `).join('');
-
-  renderCurrentCards();
-}
-
-async function renderCurrentCards() {
-  if (!pdfDoc1 || !pdfDoc2) return;
-  const backUrl = await getCardImage('back');
-  drawnCards.forEach(async (card, idx) => {
-    if (backUrl) {
-      const bImg = document.getElementById(`back-img-${idx}`);
-      if (bImg) { bImg.src = backUrl; bImg.style.display = 'block'; }
-    }
-    const frontUrl = await getCardImage(card.id);
-    if (frontUrl) {
-      const fImg = document.getElementById(`front-img-${idx}`);
-      if (fImg) { fImg.src = frontUrl; fImg.style.display = 'block'; }
-    }
+    `;
+    container.appendChild(slot);
   });
 }
 
-function flipCard(idx) {
-  if (revealedIndices.has(idx)) return;
-  revealedIndices.add(idx);
-  document.getElementById(`card-${idx}`).classList.add('flipped');
-  const hint = document.getElementById(`hint-${idx}`);
-  if (hint) hint.style.visibility = 'hidden';
-  updateReading();
+function flipCard(index, positionLabel) {
+  const cardEl = document.getElementById("card-" + index);
+  if (!cardEl || cardEl.classList.contains("flipped")) return;
+
+  cardEl.classList.add("flipped");
+  const card = currentCards[index];
+  const item = document.createElement("div");
+  item.className = "reading-item";
+  item.innerHTML = `
+    <h3>${positionLabel}: ${card.roman}. ${card.name} (${card.en})</h3>
+    <div class="reading-brand">Аромат: ${card.perfume}</div>
+    <div class="reading-notes">Ноты: ${card.notes}</div>
+    <div class="reading-desc">${card.text}</div>
+  `;
+  document.getElementById("reading-box").appendChild(item);
 }
 
-function updateReading() {
-  const readingBox = document.getElementById('reading-box');
-  if (revealedIndices.size === 0) return;
-
-  const labels = currentMode === 'single'
-    ? ['Аромат дня']
-    : ['Прошлое (Корни)', 'Настоящее (Сердце)', 'Будущее (Шлейф)'];
-
-  const sorted = Array.from(revealedIndices).sort((a, b) => a - b);
-
-  readingBox.innerHTML = sorted.map(idx => {
-    const c = drawnCards[idx];
-    return `
-      <div class="reading-item">
-        <div class="reading-header">${currentMode === 'three' ? labels[idx] + ' • ' : ''}${c.roman}. ${c.en} (${c.ru})</div>
-        <div class="reading-perfume">${c.perfume}</div>
-        <div class="reading-row"><strong>Ноты:</strong> ${c.notes}</div>
-        <div class="reading-row"><strong>Символика:</strong> ${c.symbol}</div>
-        <div class="message-quote">«${c.message}»</div>
-      </div>
-    `;
-  }).join('');
-
-  readingBox.classList.add('visible');
-}
-
-async function renderGallery() {
-  const gallery = document.getElementById('gallery-view');
-  gallery.innerHTML = ARCANA.map(c => `
-    <div class="gallery-card">
-      <img class="gallery-thumb" id="gal-img-${c.id}" style="display:none" alt="${c.en}">
-      <div class="gallery-card-top">
-        <span>${c.roman}. ${c.en}</span>
-        <span>${c.ru}</span>
-      </div>
-      <div class="gallery-perfume">${c.perfume}</div>
-      <div class="gallery-notes"><strong>Ноты:</strong> ${c.notes}</div>
-      <div class="gallery-msg">«${c.message}»</div>
+// Галерея всех 22 карт с эффектом выезда и открытием расшифровки при повторном нажатии
+function renderGallery() {
+  const grid = document.getElementById("gallery-grid");
+  grid.innerHTML = ARCANA_DECK.map(card => `
+    <div class="gallery-tile" id="tile-${card.id}" onclick="handleTileClick(${card.id})">
+      <img src="${card.id}.JPG" alt="${card.name}" onerror="this.onerror=null; this.src='${card.id}.WEBP';">
+      <span class="tile-badge">Открыть расшифровку</span>
+      <div class="tile-caption">${card.roman}. ${card.name} • ${card.en}</div>
     </div>
-  `).join('');
+  `).join("");
+}
 
-  if (!pdfDoc1 || !pdfDoc2) return;
-  for (const c of ARCANA) {
-    const url = await getCardImage(c.id);
-    const img = document.getElementById(`gal-img-${c.id}`);
-    if (url && img) { img.src = url; img.style.display = 'block'; }
+function handleTileClick(id) {
+  if (pulledCardId === id) {
+    openCardModal(id);
+    return;
+  }
+  document.querySelectorAll(".gallery-tile").forEach(el => el.classList.remove("pulled"));
+  const tile = document.getElementById("tile-" + id);
+  if (tile) {
+    tile.classList.add("pulled");
+    pulledCardId = id;
   }
 }
+
+function openCardModal(id) {
+  const card = ARCANA_DECK.find(c => c.id === id);
+  if (!card) return;
+  document.getElementById("modal-body").innerHTML = `
+    <div class="roman-badge">${card.roman}</div>
+    <img class="modal-img" src="${card.id}.JPG" alt="${card.name}" onerror="this.onerror=null; this.src='${card.id}.WEBP';">
+    <h3 style="font-family:'Cinzel',serif; color:var(--gold); font-size:20px; margin-bottom:4px;">${card.name}</h3>
+    <div style="font-family:'Cinzel',serif; color:var(--gold-bright); font-size:13px; letter-spacing:2px; margin-bottom:10px;">${card.en}</div>
+    <div class="reading-brand">${card.perfume}</div>
+    <div class="reading-notes">${card.notes}</div>
+    <p class="reading-desc" style="text-align:left; margin-top:10px;">${card.text}</p>
+  `;
+  document.getElementById("card-modal").classList.remove("hidden");
+}
+
+function closeModal(event) {
+  if (!event || event.target.id === "card-modal") {
+    document.getElementById("card-modal").classList.add("hidden");
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  if (sessionStorage.getItem("arcana_unlocked") === "1") {
+    document.getElementById("lock-screen").classList.add("hidden");
+  }
+});
