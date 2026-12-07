@@ -1,6 +1,3 @@
-const WORKER_URL = 'https://unpkg.com';
-
-
 let pdfDoc1 = null;
 let pdfDoc2 = null;
 const pageCache = {};
@@ -22,10 +19,12 @@ function checkPin() {
 }
 
 async function initPdfs() {
+  if (typeof pdfjsLib === 'undefined' || (pdfDoc1 && pdfDoc2)) return;
   try {
-    pdfDoc1 = await pdfjsLib.getDocument('part1.pdf').promise;
-    pdfDoc2 = await pdfjsLib.getDocument('part2.pdf').promise;
+    pdfDoc1 = await pdfjsLib.getDocument({ url: 'part1.pdf', disableWorker: true }).promise;
+    pdfDoc2 = await pdfjsLib.getDocument({ url: 'part2.pdf', disableWorker: true }).promise;
     renderCurrentCards();
+    if (currentMode === 'gallery') renderGallery();
   } catch (e) {
     console.error('Ошибка загрузки PDF:', e);
   }
@@ -50,10 +49,9 @@ async function getCardImage(cardId) {
   const ctx = canvas.getContext('2d');
   await page.render({ canvasContext: ctx, viewport }).promise;
 
-  // Автоматически вписываем THE FOOL на золотую ленту 0-й карты
   if (cardId === 0) {
     ctx.save();
-    ctx.font = `bold ${Math.round(canvas.width * 0.056)}px "Cinzel", Georgia, serif`;
+    ctx.font = `bold ${Math.round(canvas.width * 0.056)}px Georgia, serif`;
     ctx.fillStyle = '#1f160a';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -211,9 +209,4 @@ async function renderGallery() {
     const img = document.getElementById(`gal-img-${c.id}`);
     if (url && img) { img.src = url; img.style.display = 'block'; }
   }
-}
-
-if (!document.getElementById('lock-screen')) {
-  reshuffle();
-  initPdfs();
 }
