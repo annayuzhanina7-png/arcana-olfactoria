@@ -1,4 +1,5 @@
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+const WORKER_URL = 'https://unpkg.com';
+
 
 let pdfDoc1 = null;
 let pdfDoc2 = null;
