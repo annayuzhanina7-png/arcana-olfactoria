@@ -26,7 +26,7 @@ async function initPdfs() {
     pdfDoc2 = await pdfjsLib.getDocument('part2.pdf').promise;
     renderCurrentCards();
   } catch (e) {
-    console.warn('PDF ещё загружаются:', e);
+    console.error('Ошибка загрузки PDF:', e);
   }
 }
 
@@ -49,6 +49,7 @@ async function getCardImage(cardId) {
   const ctx = canvas.getContext('2d');
   await page.render({ canvasContext: ctx, viewport }).promise;
 
+  // Автоматически вписываем THE FOOL на золотую ленту 0-й карты
   if (cardId === 0) {
     ctx.save();
     ctx.font = `bold ${Math.round(canvas.width * 0.056)}px "Cinzel", Georgia, serif`;
