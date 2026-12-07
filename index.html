@@ -63,7 +63,21 @@
     </footer>
   </div>
 
-  <script src="data.js?v=10"></script>
-  <script src="script.js?v=10"></script>
+ <script src="data.js?v=11"></script>
+<script src="script.js?v=11"></script>
+<script>
+  window.checkPin = function() {
+    const val = document.getElementById('pin-input').value.trim();
+    const err = document.getElementById('lock-error');
+    if (val === '1987') {
+      document.getElementById('lock-screen').style.display = 'none';
+      document.getElementById('app-content').style.display = 'flex';
+      if (typeof reshuffle === 'function') reshuffle();
+    } else {
+      err.textContent = 'Неверный год. Попробуйте ещё раз.';
+    }
+  };
+</script>
+ 
 </body>
 </html>
