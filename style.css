@@ -1,412 +1,504 @@
 :root {
-  --bg: #0f0a14;
-  --panel: #191122;
+  --bg: #0b090e;
+  --surface: #16121c;
+  --surface-light: #201a29;
   --gold: #d4af37;
-  --gold-bright: #f3e5ab;
-  --gold-dim: rgba(212, 175, 55, 0.38);
-  --text: #f5efe6;
-  --muted: #b8a99a;
+  --gold-soft: #f3e5ab;
+  --border: rgba(212, 175, 55, 0.35);
+  --text: #f6f0e6;
+  --muted: #b3a896;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
 
-body {
-  background: radial-gradient(circle at 50% 0%, #241633 0%, var(--bg) 80%);
-  color: var(--text);
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  min-height: 100vh;
+html, body {
+  width: 100%;
+  max-width: 100%;
   overflow-x: hidden;
+  background: radial-gradient(circle at top, #1f1629 0%, var(--bg) 70%);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+  min-height: 100vh;
 }
 
-.hidden { display: none !important; }
-
-/* Рамка в стиле карты Колесо Фортуны */
-.fortune-frame {
-  position: relative;
-  background: linear-gradient(180deg, #1b1224 0%, #110b17 100%);
-  border: 1.5px solid var(--gold);
-  border-radius: 18px;
-  padding: 24px 16px;
-  box-shadow: 0 18px 45px rgba(0,0,0,0.75), inset 0 0 0 5px #120c18, inset 0 0 0 6px var(--gold-dim);
-}
-.corner {
-  position: absolute;
-  color: var(--gold);
-  font-size: 13px;
-  line-height: 1;
-}
-.corner.tl { top: 10px; left: 12px; }
-.corner.tr { top: 10px; right: 12px; }
-.corner.bl { bottom: 10px; left: 12px; }
-.corner.br { bottom: 10px; right: 12px; }
-
-.roman-badge {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid var(--gold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 14px;
-  font-family: 'Cinzel', serif;
-  font-size: 16px;
-  color: var(--gold);
-}
-
-/* Экран пин-кода */
+/* Экран пароля */
 .lock-screen {
   position: fixed;
   inset: 0;
-  z-index: 9999;
-  background: rgba(10, 6, 14, 0.96);
+  z-index: 1000;
+  background: radial-gradient(circle at center, #22172e 0%, #08060a 85%);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
 }
-.lock-box { width: 100%; max-width: 370px; text-align: center; }
-.lock-title {
-  font-family: 'Cinzel', serif;
-  font-size: 20px;
-  letter-spacing: 3px;
-  color: var(--gold);
-  margin-bottom: 14px;
+
+.lock-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--surface);
+  border: 1.5px solid var(--gold);
+  border-radius: 20px;
+  padding: 32px 22px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
 }
-.lock-question { font-size: 19px; line-height: 1.4; margin-bottom: 18px; }
-.lock-input {
-  width: 160px;
-  padding: 10px;
-  font-size: 26px;
+
+.gold-star {
+  font-size: 28px;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.brand-kicker {
+  font-size: 11px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.lock-title {
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text);
+  margin: 12px 0 22px;
+}
+
+.pin-field {
+  width: 180px;
+  height: 50px;
+  font-size: 24px;
   letter-spacing: 8px;
   text-align: center;
-  background: #0f0a14;
+  color: var(--gold-soft);
+  background: #0d0a12;
   border: 1px solid var(--gold);
-  border-radius: 10px;
-  color: var(--gold-bright);
-  margin: 0 auto 18px;
-  display: block;
+  border-radius: 12px;
   outline: none;
-}
-.lock-error { margin-top: 10px; min-height: 20px; color: #ff7b7b; font-size: 16px; }
-
-/* Золотая табличка-кнопка внизу карты */
-.gold-plate-btn, .gold-plate-static {
-  display: inline-block;
-  width: 86%;
-  max-width: 280px;
-  padding: 12px 16px;
-  background: linear-gradient(135deg, #e2c15a 0%, #b89028 100%);
-  color: #120c18;
-  font-family: 'Cinzel', serif;
-  font-weight: 700;
-  font-size: 14px;
-  letter-spacing: 1.5px;
-  border: none;
-  border-radius: 8px;
-  text-transform: uppercase;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.5);
-}
-.gold-plate-btn { cursor: pointer; transition: transform 0.2s; }
-.gold-plate-btn:active { transform: scale(0.97); }
-.gold-plate-btn.small { margin: 20px auto 10px; font-size: 13px; padding: 10px 18px; }
-
-/* Шапка */
-#app-content {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 24px 14px 40px;
-  text-align: center;
-}
-.subtitle-top {
-  font-size: 11px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 6px;
-}
-h1 {
-  font-family: 'Cinzel', serif;
-  font-size: 26px;
-  letter-spacing: 3px;
-  color: var(--gold);
-  margin-bottom: 10px;
-}
-.lead {
-  font-size: 17px;
-  line-height: 1.4;
-  max-width: 500px;
-  margin: 0 auto 22px;
-  color: var(--text);
+  margin-bottom: 16px;
 }
 
-/* Главный портал с 2 крупными картами и рубашкой по центру */
-.portal-card { max-width: 680px; margin: 0 auto; }
-.portal-triptych {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr 1.15fr;
-  align-items: center;
-  gap: 10px;
-  margin: 8px 0 22px;
-}
-.portal-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: pointer;
-  transition: transform 0.25s ease;
-}
-.portal-item:hover, .portal-item:active { transform: translateY(-4px) scale(1.02); }
-
-.card-img-wrap {
-  width: 100%;
-  aspect-ratio: 2 / 3.1;
-  border-radius: 10px;
-  border: 1.5px solid var(--gold);
-  background: #1f152b;
-  overflow: hidden;
-  position: relative;
-  box-shadow: 0 10px 24px rgba(0,0,0,0.65);
-}
-.back-wrap {
-  width: 88%;
-  border-color: var(--gold-bright);
-  box-shadow: 0 0 20px rgba(212, 175, 55, 0.25);
-}
-.card-img-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  position: relative;
-  z-index: 2;
+.gold-btn {
   display: block;
-}
-.fallback-label {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: var(--gold);
-  font-family: 'Cinzel', serif;
-  font-size: 16px;
-}
-.portal-caption {
-  margin-top: 8px;
+  width: 100%;
+  max-width: 220px;
+  margin: 0 auto;
+  padding: 14px 20px;
   font-size: 14px;
-  line-height: 1.2;
-  color: var(--gold-bright);
-  font-weight: 600;
-}
-.portal-caption small { color: var(--muted); font-weight: 400; font-size: 12px; }
-
-/* Навигация внутренних разделов */
-.nav-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
-  gap: 10px;
-}
-.nav-bar h2 {
-  font-family: 'Cinzel', serif;
-  font-size: 19px;
-  color: var(--gold);
-  flex: 1;
-  text-align: center;
-  padding-right: 40px;
-}
-.nav-back-btn {
-  background: rgba(25, 17, 34, 0.9);
-  border: 1px solid var(--gold-dim);
-  color: var(--gold-bright);
-  padding: 8px 14px;
-  border-radius: 20px;
-  font-family: inherit;
-  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #14100a;
+  background: linear-gradient(135deg, #e5c358, #b88d28);
+  border: none;
+  border-radius: 30px;
   cursor: pointer;
 }
 
-/* Карты в раскладе */
-.cards-row {
+.error-msg {
+  color: #ff7b7b;
+  font-size: 13px;
+  margin-top: 12px;
+  min-height: 18px;
+}
+
+/* Основной контейнер */
+.app-wrap {
+  display: none;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  flex-direction: column;
+  align-items: center;
+}
+
+.app-header {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.queens-row {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
   gap: 14px;
+  margin-bottom: 16px;
 }
-.tarot-slot { display: flex; flex-direction: column; align-items: center; }
-.slot-label {
-  font-size: 12px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 6px;
-}
-.tarot-card {
-  width: 155px;
-  height: 245px;
-  perspective: 1000px;
-  cursor: pointer;
-}
-.tarot-inner {
-  width: 100%;
-  height: 100%;
+
+.queen-card {
   position: relative;
-  transition: transform 0.7s;
-  transform-style: preserve-3d;
-}
-.tarot-card.flipped .tarot-inner { transform: rotateY(180deg); }
-.card-face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+  width: 84px;
+  height: 118px;
   border-radius: 12px;
   border: 1.5px solid var(--gold);
   overflow: hidden;
-  box-shadow: 0 10px 24px rgba(0,0,0,0.65);
-}
-.card-back img, .card-front img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.card-front { transform: rotateY(180deg); background: #1a1124; }
-.card-front-overlay {
-  position: absolute;
-  bottom: 0;
-  inset-x: 0;
-  background: linear-gradient(to top, rgba(12,8,18,0.95) 60%, transparent);
-  padding: 18px 8px 8px;
-  text-align: center;
-}
-.card-front-overlay strong {
-  display: block;
-  font-family: 'Cinzel', serif;
-  font-size: 13px;
-  color: var(--gold-bright);
-}
-.card-front-overlay small { font-size: 11px; color: var(--muted); }
-
-/* Расшифровка под раскладом */
-.reading-box {
-  margin-top: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  text-align: left;
-}
-.reading-item {
-  background: rgba(25, 17, 34, 0.9);
-  border: 1px solid var(--gold-dim);
-  border-radius: 14px;
-  padding: 16px;
-}
-.reading-item h3 {
-  font-family: 'Cinzel', serif;
-  color: var(--gold);
-  font-size: 17px;
-  margin-bottom: 4px;
-}
-.reading-brand { color: var(--gold-bright); font-weight: 600; font-size: 16px; margin-bottom: 6px; }
-.reading-notes { color: var(--muted); font-style: italic; font-size: 15px; margin-bottom: 8px; }
-.reading-desc { font-size: 17px; line-height: 1.45; }
-
-/* Табличка всех 22 карт с эффектом выезда */
-.gallery-hint { font-size: 15px; color: var(--muted); margin-bottom: 16px; }
-.gallery-table-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-@media (min-width: 680px) {
-  .gallery-table-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
-}
-.gallery-tile {
-  position: relative;
-  border-radius: 10px;
-  border: 1px solid var(--gold-dim);
-  background: #181022;
-  overflow: hidden;
-  cursor: pointer;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s, border-color 0.35s;
-}
-.gallery-tile.pulled {
-  transform: translateY(-14px) scale(1.05);
-  border-color: var(--gold-bright);
-  box-shadow: 0 16px 30px rgba(212, 175, 55, 0.35);
-  z-index: 5;
-}
-.gallery-tile img {
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
-  display: block;
-}
-.tile-caption {
-  padding: 6px 4px;
-  font-family: 'Cinzel', serif;
-  font-size: 11px;
-  color: var(--gold-bright);
-  background: #130c1b;
-}
-.tile-badge {
-  position: absolute;
-  bottom: 28px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--gold);
-  color: #120c18;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 10px;
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-.gallery-tile.pulled .tile-badge { opacity: 1; }
-
-/* Модальное окно расшифровки */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  background: rgba(8, 5, 12, 0.88);
+  background: var(--surface-light);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
 }
-.modal-card {
+
+.queen-card img {
+  position: relative;
+  z-index: 2;
   width: 100%;
-  max-width: 420px;
-  max-height: 88vh;
-  overflow-y: auto;
-  text-align: center;
+  height: 100%;
+  object-fit: cover;
 }
-.modal-close {
+
+.q-fallback {
   position: absolute;
-  top: 12px;
-  right: 14px;
-  background: transparent;
-  border: none;
+  z-index: 1;
+  font-family: Georgia, serif;
+  color: var(--gold);
+  font-size: 18px;
+}
+
+.center-emblem {
   color: var(--gold);
   font-size: 20px;
+}
+
+.main-title {
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: 3px;
+  color: var(--gold-soft);
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+/* Вкладки */
+.mode-nav {
+  display: flex;
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: 4px;
+  margin-bottom: 26px;
+}
+
+.nav-pill {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 8px;
+  border-radius: 26px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.nav-pill.active {
+  background: linear-gradient(135deg, #e5c358, #b88d28);
+  color: #14100a;
+}
+
+/* Сцена расклада */
+.main-stage, .spread-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cards-deck {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  margin-bottom: 22px;
+}
+
+.card-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.unit-label {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* 3D Карта */
+.tarot-card {
+  width: 220px;
+  height: 350px;
+  perspective: 1000px;
   cursor: pointer;
 }
-.modal-img {
-  width: 150px;
-  aspect-ratio: 2 / 3;
+
+.tarot-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.tarot-card.flipped .tarot-inner {
+  transform: rotateY(180deg);
+}
+
+.card-side {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border-radius: 16px;
+  border: 2px solid var(--gold);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.card-back {
+  transform: rotateY(0deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.card-back img, .card-front img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  z-index: 3;
+}
+
+.back-pattern {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--border);
   border-radius: 10px;
-  border: 1.5px solid var(--gold);
-  margin: 6px auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-size: 32px;
+}
+
+.card-front {
+  transform: rotateY(180deg);
+  padding: 14px;
+}
+
+.front-fallback {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+}
+
+.fb-roman {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-family: Georgia, serif;
+}
+
+.fb-perfume {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gold-soft);
+}
+
+.fb-ribbon {
+  width: 100%;
+  padding: 6px;
+  background: linear-gradient(90deg, #b88d28, #f3e5ab, #b88d28);
+  color: #14100a;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 4px;
+}
+
+.tap-tip {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.outline-btn {
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold-soft);
+  font-size: 13px;
+  letter-spacing: 1px;
+  padding: 12px 24px;
+  border-radius: 30px;
+  cursor: pointer;
+  margin-bottom: 24px;
+}
+
+/* Блок расшифровки */
+.reading-panel {
+  display: none;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.reading-panel.visible {
   display: block;
 }
 
-footer {
+.read-block {
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.read-block:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.read-title {
+  font-family: Georgia, serif;
+  font-size: 18px;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.read-perfume {
+  font-size: 16px;
+  font-style: italic;
+  color: var(--gold-soft);
+  margin-bottom: 10px;
+}
+
+.read-text {
+  font-size: 14.5px;
+  line-height: 1.55;
+  margin-bottom: 8px;
+}
+
+.read-text strong {
+  color: var(--gold);
+}
+
+.read-quote {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--gold);
+  background: rgba(212, 175, 55, 0.08);
+  font-style: italic;
+  font-size: 14.5px;
+  color: var(--gold-soft);
+}
+
+/* Галерея 22 Арканов */
+.gallery-section {
+  display: none;
+  width: 100%;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.gallery-section.visible {
+  display: grid;
+}
+
+.gal-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gal-img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.gal-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.gal-perfume {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gold-soft);
+}
+
+.gal-notes {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.gal-msg {
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--text);
+  padding-top: 8px;
+  border-top: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+.app-footer {
   margin-top: 36px;
-  font-size: 11px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  text-align: center;
+  font-size: 12px;
   color: var(--muted);
 }
