@@ -145,7 +145,7 @@
           </div>
           <div class="sparks-layer" id="sparksLayer"></div>
         </div>
-        <p class="lock-caption">Год обретения главного драгоценного флагмана</p>
+        <p class="lock-caption">Лишь знающий год приобретения главного драгоценного флагмана владеет тайным шифром …</p>
         <div class="error-calligraphy" id="errorMsg" role="alert">Шифр не сошёлся. Попробуйте ещё раз.</div>
       </div>
       <div class="guardian-card right" id="cardRight">
