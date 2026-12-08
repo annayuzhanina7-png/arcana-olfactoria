@@ -391,7 +391,7 @@
       `;
     }
 
-        function renderGallery() {
+            function renderGallery() {
       const gallery = document.getElementById('gallery-section');
       gallery.innerHTML = ARCANA.map(c => `
         <div class="gal-item">
@@ -399,6 +399,7 @@
           <div class="gal-head"><span>${c.roman}. ${c.en}</span><span>${c.ru}</span></div>
           <div class="gal-perfume">${c.perfume}</div>
           <div class="gal-notes"><strong>Ноты:</strong> ${c.notes}</div>
+          <div class="gal-notes"><strong>Символика:</strong> ${c.symbol}</div>
           <div class="gal-msg">«${c.message}»</div>
         </div>
       `).join('');
